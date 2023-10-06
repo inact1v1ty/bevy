@@ -29,6 +29,7 @@ pub mod circles;
 pub mod config;
 pub mod cross;
 pub mod curves;
+pub mod frustum;
 pub mod gizmos;
 mod global;
 pub mod grid;
