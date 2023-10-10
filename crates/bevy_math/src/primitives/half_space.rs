@@ -1,4 +1,4 @@
-use crate::{Vec3A, Vec4, Vec4Swizzles};
+use crate::{Vec3, Vec3A, Vec4, Vec4Swizzles};
 
 #[cfg(feature = "bevy_reflect")]
 use bevy_reflect::{std_traits::ReflectDefault, Reflect};
@@ -74,5 +74,29 @@ impl HalfSpace {
     #[inline]
     pub fn normal_d(&self) -> Vec4 {
         self.normal_d
+    }
+
+    /// Returns the intersection position if the three halfspaces all intersect at a single point.
+    pub fn intersect(a: HalfSpace, b: HalfSpace, c: HalfSpace) -> Option<Vec3> {
+        let an = a.normal();
+        let bn = b.normal();
+        let cn = c.normal();
+
+        let x = Vec3::new(an.x, bn.x, cn.x);
+        let y = Vec3::new(an.y, bn.y, cn.y);
+        let z = Vec3::new(an.z, bn.z, cn.z);
+
+        let d = -Vec3::new(a.d(), b.d(), c.d());
+
+        let u = y.cross(z);
+        let v = x.cross(d);
+
+        let denom = x.dot(u);
+
+        if denom.abs() < f32::EPSILON {
+            return None;
+        }
+
+        Some(Vec3::new(d.dot(u), z.dot(v), -y.dot(v)) / denom)
     }
 }
